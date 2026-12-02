@@ -1,0 +1,41 @@
+
+name: Daily Coding Practice
+
+on:
+  schedule:
+    # Every day at 12:37 PM IST
+    - cron: '7 7 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-daily-exercise:
+    runs-on: ubuntu-latest
+
+    env:
+      TZ: Asia/Kolkata
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate daily exercise
+        run: python3 scripts/generate.py
+
+      - name: Commit daily exercise
+        run: |
+          git config user.name "ivanantonybabu"
+          git config user.email "ivan.ab0001@gmail.com"
+
+          git add daily/
+
+          if git diff --cached --quiet; then
+            echo "No new exercise to commit."
+            exit 0
+          fi
+
+          git commit -m "feat: add daily coding exercise"
+          git push
